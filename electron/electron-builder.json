@@ -1,0 +1,41 @@
+{
+  "appId": "com.school.jwc",
+  "productName": "教务处管理系统",
+  "electronVersion": "28.3.3",
+  "extraMetadata": {
+    "name": "academic-affairs-system",
+    "version": "1.0.0",
+    "main": "electron/main.js"
+  },
+  "directories": {
+    "output": "E:/2 教务处管理系统/electron/dist-electron"
+  },
+  "files": [
+    "index.html",
+    "教务处.ico",
+    "教务处.png",
+    "pages/**/*",
+    "assets/**/*",
+    "tupian/**/*",
+    "!首页图片/**/*",
+    "electron/main.js",
+    "electron/preload.js",
+    "electron/photo-thumb.js",
+    "!electron/node_modules/**",
+    "!electron/dist-electron/**",
+    "!tools/**",
+    "!**/*.bak",
+    "!**/*.bak-*"
+  ],
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "icon": "教务处.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "教务处管理系统"
+  }
+}

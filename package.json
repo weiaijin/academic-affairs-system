@@ -1,0 +1,15 @@
+{
+  "name": "academic-affairs-system",
+  "version": "1.0.0",
+  "description": "教务处管理系统 - 独立桌面版",
+  "main": "electron/main.js",
+  "private": true,
+  "author": "榮玲康胶队中小学",
+  "scripts": {
+    "dist": "electron-builder --config electron/electron-builder.json"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^26.18.0"
+  }
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!--
+ * ===================================================================
+ * subject-management.html  学科管理（教务处）
+ * 功能：维护全校学科字典 —— 名称 / 分类 / 满分 / 是否计入考试 / 启用状态 / 排序
+ *       课程管理、课表查阅、成绩管理、教学成效均以此为准
+ * 结构：页面头（统计）+ 工具条（搜索 + 模板/导入/导出/新增/更多）+ 学科表
+ * ===================================================================
+-->
+<html lang="zh-CN" class="sj-shell sj-hiding">
+<head>
+    <meta charset="utf-8">
+    
+<!--sj-theme-preload--><script>(function(){try{
+var K='sj_theme_pref',raw='';
+try{raw=localStorage.getItem('__sj_theme_mirror')||''}catch(e){}
+try{if(!raw)raw=localStorage.getItem(K)||''}catch(e){}
+if(!raw){try{var m=document.cookie.match(new RegExp('(?:^|; )'+K+'=([^;]*)'));if(m)raw=decodeURIComponent(m[1])}catch(e){}}
+var p={};try{p=JSON.parse(raw||'{}')||{}}catch(e){}
+if(p.v!==3)p={};
+var t=p.theme||'ink';
+if(t==='auto'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'ink':'light'}
+if(t==='paper')t='light';
+if(t==='dark')t='ink';
+if(t==='green')t='forest';
+if(t==='orange')t='amber';
+var BG={ink:'#0e1116',graphite:'#121416',navy:'#0b1017',wine:'#120e10',forest:'#0d1211',amber:'#13100c',light:'#f1f4f8'};
+if(!BG[t])t='ink';
+var A={brass:1,copper:1,teal:1,green:1,steel:1,crimson:1,sand:1,slate:1};
+var F={compact:1,std:1,comfort:1,large:1};
+var r=document.documentElement;
+r.setAttribute('data-theme',t);
+r.setAttribute('data-accent',A[p.accent]?p.accent:'brass');
+r.setAttribute('data-font',F[p.font]?p.font:'std');
+r.style.backgroundColor=BG[t];
+try{r.style.setProperty('color-scheme',t==='light'?'light':'dark')}catch(e){}
+}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <title>学科管理 - 榮玲康胶队中小学教务处管理系统</title>
+    <script src="../assets/js/theme-boot.js"></script>
+    <script src="../assets/js/shell-cache.js"></script>
+    <link href="../assets/lib/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/lib/bootstrap-icons.css" rel="stylesheet">
+    <link href="../assets/css/theme.css?v=20261205d" rel="stylesheet">
+    <link href="../assets/css/ds.css?v=20261204m" rel="stylesheet">
+    <link href="../assets/css/legacy-shell.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="../tupian/xuexiaoLOGO.png">
+    <style>
+        .sm-table td, .sm-table th { vertical-align: middle; }
+        .sm-table .sm-name { font-weight: 600; }
+        .sm-badge { display:inline-block; padding:1px 8px; border-radius:20px; font-size:12px; line-height:1.7; border:1px solid transparent; }
+        .sm-badge.is-main { color:#a8071a; background:#fff1f0; border-color:#ffccc7; }
+        .sm-badge.is-sub  { color:#0958d9; background:#e6f4ff; border-color:#bae0ff; }
+        .sm-badge.is-sport{ color:#08979c; background:#e6fffb; border-color:#b5f5ec; }
+        .sm-badge.is-art  { color:#c41d7f; background:#fff0f6; border-color:#ffd6e7; }
+        .sm-badge.is-nat  { color:#237804; background:#f6ffed; border-color:#d9f7be; }
+        .sm-badge.is-lang { color:#ad6800; background:#fffbe6; border-color:#ffe58f; }
+        .sm-badge.is-other{ color:#595959; background:#fafafa; border-color:#e8e8e8; }
+        .sm-dim { color:#8c8c8c; }
+        .sm-row-off td { color:#bfbfbf; }
+        .sm-sort { width:70px; text-align:center; }
+    </style>
+    <script src="../assets/js/legacy-shell-boot.js"></script>
+</head>
+<body>
+<div id="sjTitleBar"><img class="sj-tb-logo" src="../教务处.png" alt=""><span class="sj-tb-brand">教务处管理系统</span><button type="button" class="sj-tb-btn" data-act="settings">设置</button><button type="button" class="sj-tb-btn" data-act="about" style="min-width:90px">关于应用</button><span class="sj-tb-spacer"></span><button type="button" class="sj-tb-btn sj-tb-win" data-act="min">—</button><button type="button" class="sj-tb-btn sj-tb-win" data-act="max">□</button><button type="button" class="sj-tb-btn sj-tb-win" data-act="close">✕</button></div>
+<div id="app"></div>
+<script>window.__sjGhostShell&&window.__sjGhostShell()</script>
+
+<!-- 新增 / 编辑学科 -->
+<div class="modal fade" id="subjectModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="subjectModalTitle">新增学科</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">学科名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="sm-name" maxlength="12" placeholder="如：语文、数学、佤语">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">分类</label>
+                        <select class="form-select" id="sm-type">
+                            <option value="主科">主科</option>
+                            <option value="副科">副科</option>
+                            <option value="体育">体育</option>
+                            <option value="文艺">文艺</option>
+                            <option value="民族">民族语言</option>
+                            <option value="国语">国语</option>
+                            <option value="外语">外语</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">满分</label>
+                        <input type="number" class="form-control" id="sm-full" min="0" max="1000" step="1" value="100">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">排序号</label>
+                        <input type="number" class="form-control" id="sm-sort" min="1" max="999" step="1">
+                        <div class="form-text">数字越小越靠前</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">状态</label>
+                        <select class="form-select" id="sm-enabled">
+                            <option value="1">启用</option>
+                            <option value="0">停用（不在下拉中出现）</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="sm-noexam">
+                            <label class="form-check-label" for="sm-noexam">不计入考试（班会等无考试成绩的学科）</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="sm-save">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/lib/jquery.min.js"></script>
+<script src="../assets/lib/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/common.js?v=20261213c"></script>
+<script src="../assets/js/legacy-auth.js"></script>
+<script src="../assets/js/legacy-modals.js"></script>
+<script src="../assets/js/legacy-dropdown.js"></script>
+<script src="../assets/js/legacy-sysmodal.js"></script>
+<script src="../assets/js/office-notice.js"></script>
+<script src="../assets/js/legacy-import.js"></script>
+<script src="../assets/js/layout.js?v=20261213c"></script>
+<script src="../assets/js/data-package.js?v=20261223"></script>
+<script src="../assets/js/quick-import.js?v=20261213a"></script>
+<script src="../assets/js/import-hub.js?v=20261213a"></script>
+<script src="../assets/lib/xlsx.bundle.js"></script>
+<script src="../assets/js/excel-export.js?v=20261204m"></script>
+<script src="../assets/js/theme-switcher.js?v=20261201"></script>
+<script src="../assets/js/ui.js?v=20261201c"></script>
+<script src="../assets/js/pages/subject-management.js"></script>
+<script src="../assets/js/legacy-titlebar.js"></script>
+</body>
+</html>
